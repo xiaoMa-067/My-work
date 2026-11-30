@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  提词器 (Teleprompter)
+  Copyright (c) 2026 mpx
+  All Rights Reserved.
+  作者：mpx
+  首次完成日期：2026年11月
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F6">
+<title>提词器 · 专业提词工作台</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<!-- ================= 启动缓冲页（先出动画，减少等待感） ================= -->
+<div class="boot" id="bootScreen">
+  <div class="boot-inner">
+    <div class="boot-mark">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4.5" width="18" height="12.5" rx="2.2"/>
+        <path d="M7 9h10M7 12.5h6"/>
+        <path d="M12 17v3"/>
+      </svg>
+    </div>
+    <b class="boot-name">提词器</b>
+    <span class="boot-sub">专业提词工作台</span>
+    <div class="boot-dots"><i></i><i></i><i></i></div>
+    <p class="boot-tip" id="bootTip">正在准备你的工作台…</p>
+  </div>
+</div>
+
+<!-- ================= 登录门禁 ================= -->
+<div class="login-screen" id="loginScreen" hidden>
+  <div class="login-card">
+    <div class="login-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8.5" r="3.4"/>
+        <path d="M5.6 19.4c.9-3 3.4-4.7 6.4-4.7s5.5 1.7 6.4 4.7"/>
+      </svg>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab is-active" type="button" data-auth-tab="login">登录</button>
+      <button class="auth-tab" type="button" data-auth-tab="register">注册</button>
+    </div>
+
+    <h1 id="loginTitle">登录提词器</h1>
+    <p class="login-sub" id="loginSub">请输入账号，继续你的提词工作台</p>
+
+    <form id="loginForm" autocomplete="off">
+      <label class="field">
+        <span>账号</span>
+        <input class="input" id="loginAccount" type="text" placeholder="请输入账号" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input class="input" id="loginPassword" type="password" placeholder="请输入密码" autocomplete="off">
+      </label>
+      <p class="login-error" id="loginError"></p>
+      <button class="btn btn-primary btn-block" id="btnLogin" type="submit">登录</button>
+    </form>
+
+    <form id="registerForm" autocomplete="off" hidden>
+      <label class="field">
+        <span>账号</span>
+        <input class="input" id="regAccount" type="text" placeholder="2-20 位字母、数字或下划线" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input class="input" id="regPassword" type="password" placeholder="至少 6 位" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>确认密码</span>
+        <input class="input" id="regPassword2" type="password" placeholder="再输入一次密码" autocomplete="off">
+      </label>
+
+      <label class="agree">
+        <input type="checkbox" id="regAgree">
+        <span>我已阅读并同意 <a href="#" data-legal="terms">《用户协议》</a> 与 <a href="#" data-legal="privacy">《隐私政策》</a>，同意将稿件自动备份到云端</span>
+      </label>
+
+      <p class="login-error" id="registerError"></p>
+      <button class="btn btn-primary btn-block" id="btnRegister" type="submit" disabled>注册并登录</button>
+      <p class="auth-note">注册需要联网；不注册也可以使用本机内测账号登录。</p>
+    </form>
+
+    <p class="login-tip" id="loginTip">仅限内测使用</p>
+  </div>
+</div>
+
+<!-- ================= 主应用 ================= -->
+<div class="app" id="app" hidden>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4.5" width="18" height="12.5" rx="2.2"/>
+          <path d="M7 9h10M7 12.5h6"/>
+          <path d="M12 17v3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>提词器</b>
+        <span>专业提词工作台</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" type="button" data-view="home">工作台</button>
+      <button class="nav-item" type="button" data-view="library">稿件库</button>
+      <button class="nav-item" type="button" data-view="listen">语音监听</button>
+      <button class="nav-item" type="button" data-view="help">使用帮助</button>
+    </nav>
+
+    <div class="topbar-right">
+      <label class="search top-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.2"/>
+          <path d="m16 16 4 4"/>
+        </svg>
+        <input id="globalSearch" type="text" placeholder="搜索稿件、关键词">
+      </label>
+      <span class="save-state" id="saveState">已保存</span>
+      <button class="icon-btn listen-btn" id="btnListenQuick" type="button" title="开始 / 停止语音监听">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="4" width="6" height="10" rx="3"/>
+          <path d="M6.5 11a5.5 5.5 0 0 0 11 0"/>
+          <path d="M12 16.5V19"/>
+        </svg>
+        <i class="listen-dot" id="listenQuickDot"></i>
+      </button>
+      <button class="icon-btn" id="btnSettings" type="button" title="更多（账号 / 导入导出）">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M5 8.5h14M5 15.5h14"/>
+          <circle cx="9.5" cy="8.5" r="1.9" fill="#fff"/>
+          <circle cx="14.5" cy="15.5" r="1.9" fill="#fff"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- ---------------- 工作台（第一屏） ---------------- -->
+    <section class="view is-active" data-view="home">
+      <div class="view-head">
+        <h2>工作台</h2>
+        <p>继续编辑 · 最近稿件 · 新建稿件 · 开始提词</p>
+      </div>
+
+      <div class="home-card">
+        <div class="home-top">
+          <div class="home-greeting">
+            <b id="homeHello">晚上好，Mpxsdsg</b>
+            <span id="homeSub">还没有稿件，先新建一条</span>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <div>
+            <div class="resume" id="resumeCard">
+              <div class="eyebrow">继续编辑</div>
+              <h3 id="resumeTitle">还没有稿件</h3>
+              <p class="resume-meta" id="resumeMeta">新建或导入后，这里会显示上次编辑的稿件</p>
+              <div class="resume-bar"><i id="resumeBar"></i></div>
+              <div class="resume-actions">
+                <button class="btn btn-sm btn-light" id="btnResumeEdit" type="button" disabled>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5v4Z"/>
+                    <path d="m14 6.5 3.5 3.5"/>
+                  </svg>
+                  继续编辑
+                </button>
+                <button class="btn btn-sm btn-line-light" id="btnResumeStart" type="button" disabled>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                    <path d="M9 6.8 17.6 12 9 17.2Z"/>
+                  </svg>
+                  开始提词
+                </button>
+              </div>
+            </div>
+
+            <div class="quick">
+              <button class="quick-item is-primary" id="btnNewEntry" type="button">
+                <span class="qi-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                    <path d="M12 5.5v13M5.5 12h13"/>
+                  </svg>
+                </span>
+                <b>新建稿件</b>
+              </button>
+
+              <button class="quick-item" id="btnHomeImport" type="button">
+                <span class="qi-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v10"/>
+                    <path d="m8 10.5 4 4 4-4"/>
+                    <path d="M5 18.5h14"/>
+                  </svg>
+                </span>
+                <b>导入 TXT</b>
+              </button>
+
+              <button class="quick-item" id="btnTemplate" type="button">
+                <span class="qi-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                    <rect x="4.5" y="4.5" width="6.5" height="6.5" rx="1.4"/>
+                    <rect x="13" y="4.5" width="6.5" height="6.5" rx="1.4"/>
+                    <rect x="4.5" y="13" width="6.5" height="6.5" rx="1.4"/>
+                  </svg>
+                </span>
+                <b>从模板新建</b>
+                <em>开场话术模板</em>
+              </button>
+            </div>
+          </div>
+
+          <div class="home-recent">
+            <div class="recent-head">
+              <span>最近稿件</span>
+              <a data-view-link="library">全部稿件</a>
+            </div>
+            <div id="recentList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- 稿件库 ---------------- -->
+    <section class="view" data-view="library">
+      <div class="view-head">
+        <h2>稿件库</h2>
+        <p>搜索 · 置顶 · 标签 · 选中态 · 新建高亮</p>
+      </div>
+
+      <div class="library">
+        <div class="lib">
+          <div class="lib-head">
+            <h3>稿件库</h3>
+            <span id="libCount">0 条</span>
+          </div>
+          <div class="lib-tools">
+            <label class="search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="11" cy="11" r="6.2"/>
+                <path d="m16 16 4 4"/>
+              </svg>
+              <input id="libSearch" type="text" placeholder="搜索标题、关键词">
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnLibNew" type="button">新建</button>
+            <button class="btn btn-ghost btn-sm" id="btnLibPaste" type="button">粘贴导入</button>
+          </div>
+          <div class="doc-list" id="docList"></div>
+        </div>
+
+        <div class="editor">
+          <div class="editor-head">
+            <h3>条目编辑</h3>
+            <span class="meta" id="editorMeta">未选择稿件</span>
+          </div>
+
+          <div class="empty" id="editorEmpty">从左侧选择一条稿件，或新建一条开始编辑。</div>
+
+          <div id="editorForm" hidden>
+            <label class="editor-label">标题</label>
+            <input class="input" id="editTitle" type="text" placeholder="例如：江山城129平62万咋样？">
+
+            <label class="editor-label">触发关键词（逗号分隔）</label>
+            <input class="input" id="editKeywords" type="text" placeholder="江山城，江山城二期">
+            <p class="hint">同音字 / 近音字自动匹配；说出关键词前几个字也会触发（字数在全屏提词页「设置」里调）。</p>
+
+            <label class="editor-label">弹窗文案 <span class="lab-tip">语音命中关键词时弹出</span></label>
+            <textarea class="textarea textarea-tall" id="editPopup" spellcheck="false"
+              placeholder="【点评】……&#10;【痛点】……&#10;【延申】……"></textarea>
+
+            <label class="editor-label">提词正文 <span class="lab-tip">背景板大字滚动，可留空</span></label>
+            <textarea class="textarea textarea-tall" id="editPrompt" spellcheck="false"
+              placeholder="背景板滚动朗读的内容，按行换行；留空时背景板会提示补充。"></textarea>
+
+            <div class="editor-foot">
+              <button class="btn btn-danger btn-sm" id="btnDeleteEntry" type="button">删除条目</button>
+              <div class="foot-flag">
+                <label class="switch"><input type="checkbox" id="editEnabled"><span></span></label>
+                <span>启用</span>
+              </div>
+              <span class="grow"></span>
+              <button class="btn btn-ghost btn-sm" id="btnPreviewEntry" type="button">测试触发</button>
+              <button class="btn btn-primary btn-sm" id="btnSaveEntry" type="button">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- 语音监听 ---------------- -->
+    <section class="view" data-view="listen">
+      <div class="view-head">
+        <h2>语音监听</h2>
+        <p>引擎 · 录音设备 · 实时转写 · 触发日志</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>语音识别</h3>
+            <span class="dot" id="asrDot"></span>
+          </div>
+          <div class="status-line">
+            <b id="asrState">未启动</b>
+            <span class="muted" id="asrMeta"></span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="btnListenStart" type="button">开始监听</button>
+            <button class="btn btn-ghost btn-sm" id="btnListenStop" type="button">停止监听</button>
+          </div>
+          <div class="form-row wide">
+            <label>识别引擎</label>
+            <select data-setting="asrEngine">
+              <option value="auto">自动（桌面端离线 / 浏览器网页）</option>
+              <option value="local">本地离线识别（Vosk，无需联网）</option>
+              <option value="webspeech">网页语音识别（需联网）</option>
+            </select>
+          </div>
+          <div class="form-row wide">
+            <label>识别语言</label>
+            <select data-setting="lang">
+              <option value="zh-CN">普通话（zh-CN）</option>
+              <option value="yue-Hant-HK">粤语（yue-Hant-HK）</option>
+              <option value="en-US">英语（en-US）</option>
+            </select>
+          </div>
+          <div class="transcript" id="transcript">
+            <div class="tr-empty">识别到的文字会实时显示在这里…</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>音频输入设备</h3>
+            <div class="panel-actions">
+              <button class="btn btn-ghost btn-sm" id="btnRefreshDevices" type="button">刷新</button>
+            </div>
+          </div>
+          <div class="form-row wide">
+            <label>检测设备</label>
+            <select id="selDevice"></select>
+          </div>
+          <div class="meter"><div class="meter-fill" id="meterBar"></div></div>
+          <div class="meter-meta"><span id="meterText">-∞ dB</span><span id="deviceState">未打开</span></div>
+          <div class="kv"><span>系统默认录音设备</span><b id="defaultSource">检测中…</b></div>
+          <p class="hint" id="deviceHint">检测设备用于确认音频路由是否接通。</p>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" id="btnOpenSound" type="button">打开 Windows 声音设置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>触发日志</h3>
+          <div class="panel-actions"><button class="btn btn-ghost btn-sm" id="btnClearLog" type="button">清空</button></div>
+        </div>
+        <div class="log-list" id="triggerLog"><div class="empty">还没有触发记录。</div></div>
+      </div>
+    </section>
+
+    <!-- ---------------- 使用帮助 ---------------- -->
+    <section class="view" data-view="help">
+      <div class="view-head">
+        <h2>使用帮助</h2>
+        <p>独占麦克风 · 虚拟声卡 · 快捷键</p>
+      </div>
+
+      <div class="panel help-panel">
+        <h3 class="step-title">直播软件独占麦克风怎么解决</h3>
+        <p class="lead">抖音直播伴侣、OBS 等软件以独占方式占用麦克风后，提词器就读不到声音。用虚拟声卡把麦克风「复制」一路给提词器即可，直播软件照常用真麦克风收音。</p>
+
+        <h4 class="step-title">方案 A：VB-Cable + 系统「侦听」复制（推荐）</h4>
+        <ol class="steps">
+          <li>安装 <b>VB-Audio Virtual Cable</b>（vb-audio.com/Cable），装完重启电脑。</li>
+          <li>右键任务栏喇叭 → 声音设置 → 更多声音设置 → <b>录制</b>，找到麦克风 → 属性 → <b>侦听</b> → 勾选「侦听此设备」，播放设备选 <b>CABLE Input</b>。</li>
+          <li>系统里会出现录音设备 <b>CABLE Output</b>，它就是麦克风的实时副本。</li>
+          <li>桌面客户端用本地离线识别，在「语音监听」里直接选 CABLE Output 即可。</li>
+        </ol>
+
+        <h4 class="step-title">方案 B：直播软件与提词器共用 CABLE Output</h4>
+        <ol class="steps">
+          <li>同上安装 VB-Cable，并在麦克风属性里开启「侦听」到 CABLE Input。</li>
+          <li>直播伴侣的麦克风改成 <b>CABLE Output</b>，提词器也用 CABLE Output。</li>
+          <li>若仍报「设备被占用」：录制 → CABLE Output → 属性 → 高级 → 取消「允许应用程序独占控制该设备」。</li>
+        </ol>
+
+        <h4 class="step-title">常见问题</h4>
+        <div class="faq">
+          <div class="faq-item"><b>桌面端和浏览器端的识别有什么区别</b><span>桌面端用本地离线引擎（Vosk），不联网、可选任意设备；浏览器端用网页识别，需联网且只能用系统默认录音设备。</span></div>
+          <div class="faq-item"><b>第一次开始监听有点慢</b><span>首次会加载中文离线模型（约 1～3 秒），之后模型常驻内存。</span></div>
+          <div class="faq-item"><b>识别到了但没有弹窗</b><span>确认关键词写法（识别结果不含标点）、条目已启用，并检查是否处于冷却时间内。</span></div>
+          <div class="faq-item"><b>切到后台就不识别了</b><span>桌面客户端已关闭后台节流；浏览器里请保持页面在前台。</span></div>
+        </div>
+
+        <h4 class="step-title">弹窗文案 / 提词正文 / TXT 模板</h4>
+        <div class="faq">
+          <div class="faq-item"><b>两条内容各管什么</b><span>「提词正文」是背景板大字滚动的内容；「弹窗文案」只在语音命中关键词时弹出，可用【点评】【痛点】【延申】分段。两者互不替代，提词正文可以留空。</span></div>
+          <div class="faq-item"><b>参数为什么不在稿件里</b><span>播放速度、提词字号、提词行距、弹窗字号、弹窗停留、冷却时间都是全局参数，集中在全屏提词页右上角的「设置」里，调节即时生效、对所有稿件统一应用。</span></div>
+          <div class="faq-item"><b>TXT 模板格式</b><span>以「1、标题」开头为一条，紧随「关键词：」行读取关键词，之后直到下一个编号前都是弹窗文案；出现「提词正文：」后转为提词正文。导入弹窗与右上「更多」菜单都能下载模板。</span></div>
+          <div class="faq-item"><b>同音字与前缀触发</b><span>识别文本与关键词都会转成不带声调的拼音再比较，同音 / 近音即可命中；关键词前 3 个字被说出来也会触发，字数可在提词页「设置」里调 2–6。</span></div>
+        </div>
+
+        <h4 class="step-title">快捷键</h4>
+        <div class="keys">
+          <span><kbd>F5</kbd> 开始提词</span>
+          <span><kbd>空格</kbd> 播放 / 暂停</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> 手动滚动</span>
+          <span><kbd>←</kbd><kbd>→</kbd> 调速</span>
+          <span><kbd>R</kbd> 复位</span>
+          <span><kbd>F</kbd> 全屏</span>
+          <span><kbd>M</kbd> 水平镜像</span>
+          <span><kbd>Shift</kbd>+<kbd>M</kbd> 垂直镜像</span>
+          <span><kbd>+</kbd><kbd>-</kbd> 字号</span>
+          <span><kbd>E</kbd> / <kbd>Esc</kbd> 退出提词</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= 更多菜单（账号 / 数据） ================= -->
+<div class="more-mask" id="moreMask" hidden></div>
+<div class="more" id="moreMenu" hidden>
+  <div class="more-account">
+    <div class="more-avatar" id="moreAvatar">M</div>
+    <div class="more-account-text">
+      <b id="moreAccount">Mpxsdsg</b>
+      <span>已登录 · 下次打开免登录</span>
+    </div>
+  </div>
+
+  <div class="more-group">
+    <p class="more-title">稿件数据</p>
+    <button class="more-item" id="btnMoreImport" type="button">导入 TXT</button>
+    <button class="more-item" id="btnMoreExport" type="button">导出 TXT</button>
+    <button class="more-item" id="btnMoreTemplate" type="button">下载 TXT 模板</button>
+  </div>
+
+  <div class="more-group">
+    <p class="more-title">高级备份</p>
+    <button class="more-item" id="btnExportJson" type="button">导出备份 JSON</button>
+    <button class="more-item" id="btnImportJson" type="button">恢复备份 JSON</button>
+  </div>
+
+  <div class="more-group">
+    <p class="more-title">云端备份</p>
+    <div class="more-cloud">
+      <div class="more-cloud-text">
+        <b id="cloudState">未登录云端</b>
+        <span id="cloudDesc">注册后稿件自动备份到服务器，网络不好时只保存在本地</span>
+      </div>
+      <label class="switch"><input type="checkbox" id="cloudSyncToggle"><span></span></label>
+    </div>
+    <button class="more-item" id="btnCloudSyncNow" type="button">立即上传一次</button>
+  </div>
+
+  <div class="more-group">
+    <button class="more-item is-danger" id="btnLogout" type="button">退出登录</button>
+  </div>
+
+  <div class="more-foot">
+    <span id="envInfo">浏览器</span>
+    <p class="copyright">© 2026 mpx · 保留所有权利</p>
+  </div>
+</div>
+
+<!-- ================= 导入预览 ================= -->
+<div class="modal-mask" id="importMask" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>导入预览</h3>
+      <span class="badge-soft" id="importFormat">TXT</span>
+    </div>
+    <p class="modal-desc" id="importDesc"></p>
+    <div class="import-list" id="importList"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="btnImportTemplate" type="button">下载模板</button>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" id="btnImportCancel" type="button">取消</button>
+      <button class="btn btn-ghost btn-sm" id="btnImportAppend" type="button">追加导入</button>
+      <button class="btn btn-primary btn-sm" id="btnImportReplace" type="button">覆盖导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 粘贴导入 ================= -->
+<div class="modal-mask" id="pasteMask" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>粘贴导入</h3>
+      <span class="badge-soft">自动分词</span>
+    </div>
+    <p class="modal-desc">把话术复制到下面的输入框（Ctrl+V）。系统会按编号自动切分，并从标题提取关键词；解析完可在预览里逐条修改。</p>
+    <div class="paste-body">
+      <textarea class="textarea paste-text" id="pasteText" spellcheck="false"
+        placeholder="1、江山城129平62万咋样？&#10;【点评】……&#10;【痛点】……&#10;&#10;2、鑫隆名居怎么样？&#10;……"></textarea>
+      <div class="paste-meta">
+        <span id="pasteStat">0 字</span>
+        <span>支持 1、标题 / 第3条 标题 / 【标题】 三种编号</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="btnPasteClipboard" type="button">粘贴剪贴板</button>
+      <button class="btn btn-ghost btn-sm" id="btnPasteClear" type="button">清空</button>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" id="btnPasteCancel" type="button">取消</button>
+      <button class="btn btn-primary btn-sm" id="btnPasteParse" type="button">解析并预览</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 协议正文 ================= -->
+<div class="modal-mask" id="legalMask" hidden>
+  <div class="modal legal-modal">
+    <div class="modal-head">
+      <h3 id="legalTitle">用户协议</h3>
+      <button class="modal-x" id="legalClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="legal-body" id="legalBody"></div>
+  </div>
+</div>
+
+<!-- ================= 提词全屏界面 ================= -->
+<div class="prompter-screen" id="prompterScreen" hidden>
+  <div class="prompter-stage" id="stage">
+    <div class="mirror-wrap" id="mirrorWrap">
+      <div class="scroll-wrap" id="scrollWrap">
+        <div class="prompter-content" id="prompterContent"></div>
+      </div>
+    </div>
+    <div class="read-line"></div>
+    <div class="read-fade fade-top"></div>
+    <div class="read-fade fade-bottom"></div>
+    <div class="end-hint" id="endHint" hidden>已到末尾 · 按 R 复位重新开始</div>
+  </div>
+
+  <div class="hud-top" id="hudTop">
+    <span class="hud-chip" id="hudTitle">—</span>
+    <span class="hud-chip listen-chip" id="hudListen"><i></i>监听未开启</span>
+    <span class="hud-chip" id="hudSpeed">速度 12</span>
+    <span class="hud-chip" id="hudProgress">0%</span>
+    <div class="hud-spacer"></div>
+    <button class="hud-btn" data-hud="mirrorX" type="button" title="水平镜像 (M)">水平镜像</button>
+    <button class="hud-btn" data-hud="mirrorY" type="button" title="垂直镜像 (Shift+M)">垂直镜像</button>
+    <button class="hud-btn" data-hud="settings" id="hudSettingsBtn" type="button" title="参数设置 (S)">设置</button>
+    <button class="hud-btn" data-hud="fullscreen" type="button" title="全屏 (F)">全屏</button>
+    <button class="hud-btn" data-hud="exit" type="button" title="退出 (E)">退出</button>
+  </div>
+
+  <div class="hud-bottom" id="hudBottom">
+    <button class="hud-btn" data-hud="back" type="button" title="上翻 (↑)">上翻</button>
+    <button class="hud-btn hud-btn-main" data-hud="play" id="btnPlay" type="button">暂停</button>
+    <button class="hud-btn" data-hud="forward" type="button" title="下翻 (↓)">下翻</button>
+    <div class="hud-speed">
+      <button class="hud-btn" data-hud="slower" type="button" title="减速 (←)">−</button>
+      <input type="range" id="hudSpeedRange" min="1" max="20" step="1">
+      <button class="hud-btn" data-hud="faster" type="button" title="加速 (→)">+</button>
+    </div>
+    <div class="hud-speed">
+      <button class="hud-btn" data-hud="fontDown" type="button" title="缩小字号 (-)">A−</button>
+      <button class="hud-btn" data-hud="fontUp" type="button" title="放大字号 (+)">A+</button>
+    </div>
+    <button class="hud-btn" data-hud="reset" type="button" title="复位 (R)">复位</button>
+    <button class="hud-btn" data-hud="edit" id="hudEditBtn" type="button" title="暂停后编辑当前稿件 (E)">编辑</button>
+    <button class="hud-btn" data-hud="listen" id="hudListenBtn" type="button">开启监听</button>
+  </div>
+
+  <!-- 全屏提词页里的参数设置：调节即时生效，全局应用 -->
+  <div class="pset" id="pset" hidden>
+    <div class="pset-head">
+      <b>参数设置</b>
+      <span>调节即时生效 · 全局应用</span>
+      <button class="pset-close" id="psetClose" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <div class="pset-body">
+      <div class="pset-grid">
+        <div class="pset-item">
+          <span class="pset-label">播放速度</span>
+          <input class="range" type="range" min="1" max="20" step="1" data-key="speed">
+          <input class="num" type="number" min="1" max="20" step="1" data-key="speed">
+        </div>
+        <div class="pset-item">
+          <span class="pset-label">提词字号</span>
+          <input class="range" type="range" min="24" max="72" step="1" data-key="fontSize">
+          <input class="num" type="number" min="24" max="72" step="1" data-key="fontSize">
+        </div>
+        <div class="pset-item">
+          <span class="pset-label">提词行距</span>
+          <input class="range" type="range" min="1.2" max="2.4" step="0.1" data-key="lineHeight">
+          <input class="num" type="number" min="1.2" max="2.4" step="0.1" data-key="lineHeight">
+        </div>
+        <div class="pset-item">
+          <span class="pset-label">弹窗字号</span>
+          <input class="range" type="range" min="24" max="64" step="1" data-key="popupFontSize">
+          <input class="num" type="number" min="24" max="64" step="1" data-key="popupFontSize">
+        </div>
+        <div class="pset-item">
+          <span class="pset-label">弹窗停留</span>
+          <input class="range" type="range" min="1" max="60" step="1" data-key="popupDuration" data-slider-max="60">
+          <input class="num" type="number" min="1" max="600" step="1" data-key="popupDuration">
+        </div>
+        <div class="pset-item">
+          <span class="pset-label">冷却时间</span>
+          <input class="range" type="range" min="0" max="120" step="1" data-key="defaultCooldown" data-slider-max="120">
+          <input class="num" type="number" min="0" max="300" step="1" data-key="defaultCooldown">
+        </div>
+      </div>
+
+      <div class="pset-preview">
+        <div class="pset-preview-head"><span>弹窗预览</span><em>随弹窗字号实时变化</em></div>
+        <div class="pp" id="ppPreview"></div>
+      </div>
+
+      <div class="pset-flags">
+        <div class="pset-flag">
+          <label class="switch"><input type="checkbox" data-setting="pauseOnPopup"><span></span></label>
+          <span>弹窗出现时暂停提词</span>
+        </div>
+        <div class="pset-flag">
+          <label class="switch"><input type="checkbox" data-setting="prefixMatch"><span></span></label>
+          <span>关键词前缀触发</span>
+          <input class="num num-mini" type="number" min="2" max="6" step="1" data-key="prefixMin">
+          <em>字</em>
+        </div>
+        <div class="pset-flag">
+          <label class="switch"><input type="checkbox" data-setting="autoListen"><span></span></label>
+          <span>开始提词时自动监听</span>
+        </div>
+        <div class="pset-flag">
+          <label class="switch"><input type="checkbox" data-setting="autoReconnect"><span></span></label>
+          <span>断线自动重连</span>
+        </div>
+        <div class="pset-flag">
+          <span>开始前倒计时</span>
+          <input class="num num-mini" type="number" min="0" max="10" step="1" data-key="countdown">
+          <em>秒</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暂停后编辑当前稿件：不用退出提词页 -->
+  <div class="pedit" id="pedit" hidden>
+    <div class="pedit-head">
+      <b>编辑当前稿件</b>
+      <span>弹窗文案与提词正文分开编辑</span>
+      <button class="pset-close" id="peditClose" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <div class="pedit-body">
+      <label class="pedit-label">标题</label>
+      <input class="pedit-input" id="peditTitle" type="text">
+
+      <label class="pedit-label">触发关键词（逗号分隔）</label>
+      <input class="pedit-input" id="peditKeywords" type="text">
+
+      <label class="pedit-label">弹窗文案</label>
+      <textarea class="pedit-textarea" id="peditPopup" spellcheck="false"></textarea>
+
+      <label class="pedit-label">提词正文</label>
+      <textarea class="pedit-textarea" id="peditPrompt" spellcheck="false"></textarea>
+    </div>
+
+    <div class="pedit-foot">
+      <button class="btn btn-ghost btn-sm" id="peditPreview" type="button">预览弹窗</button>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" id="peditCancel" type="button">取消</button>
+      <button class="btn btn-primary btn-sm" id="peditSave" type="button">保存并继续</button>
+    </div>
+  </div>
+
+  <div class="countdown" id="countdown" hidden>
+    <div class="cd-num" id="cdNum">3</div>
+    <div class="cd-tip">即将开始 · 点击任意处跳过</div>
+    <div class="cd-bar"><i id="cdBar"></i></div>
+  </div>
+</div>
+
+<!-- 弹窗层与提示 -->
+<div class="popup-layer" id="popupLayer"></div>
+<div class="toasts" id="toasts"></div>
+
+<input type="file" id="fileInput" accept=".txt,.md,.json,text/plain,application/json" hidden>
+<input type="file" id="jsonInput" accept=".json,application/json" hidden>
+
+<script src="js/utils.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/store.js"></script>
+<script src="js/parser.js"></script>
+<script src="vendor/pinyin-pro.js"></script>
+<script src="js/pinyin.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/speech.js"></script>
+<script src="vendor/vosk.js"></script>
+<script src="js/asr-local.js"></script>
+<script src="js/asr.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/prompter.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

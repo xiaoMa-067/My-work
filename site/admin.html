@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>管理后台 · LivePrompter</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  body { background: #F5F5F6; }
+  .admin-wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  .admin-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .admin-login { max-width: 380px; margin: 8vh auto 0; padding: 30px 28px; }
+  .admin-login h1 { margin: 0 0 6px; font-size: 19px; color: var(--ink); }
+  .admin-login p { margin: 0 0 22px; font-size: 12.5px; color: var(--muted); }
+  .adm-field { display: block; margin-bottom: 14px; }
+  .adm-field span { display: block; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+  .adm-input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line-input); border-radius: 10px; background: #FBFBFC; font-size: 13.5px; color: var(--text); outline: none; }
+  .adm-input:focus { border-color: #B9C4D1; background: #fff; box-shadow: 0 0 0 3px rgba(74, 96, 118, .10); }
+  .adm-btn { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; cursor: pointer; }
+  .adm-btn:hover { background: #1C2530; }
+  .adm-btn.ghost { background: #F2F3F5; color: var(--text-2); }
+  .adm-btn.ghost:hover { background: #E9EBEE; }
+  .adm-error { min-height: 18px; margin: 0 0 8px; font-size: 12px; color: var(--danger); }
+
+  .adm-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .adm-head h1 { margin: 0; font-size: 20px; color: var(--ink); }
+  .adm-head .sp { flex: 1; }
+  .adm-badge { padding: 3px 9px; border-radius: 7px; background: #EDF0F4; color: #45586F; font-size: 11.5px; }
+  .adm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+  .adm-stat { padding: 16px 18px; }
+  .adm-stat b { display: block; font-size: 26px; color: var(--ink); letter-spacing: -.02em; }
+  .adm-stat span { font-size: 12px; color: var(--muted); }
+  .adm-table-card { overflow: hidden; }
+  .adm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .adm-table th, .adm-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+  .adm-table th { font-weight: 500; font-size: 11.5px; color: var(--muted); background: #FAFAFB; }
+  .adm-table tr:last-child td { border-bottom: 0; }
+  .adm-table tr:hover td { background: #FBFCFD; }
+  .adm-table td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text-2); }
+  .adm-empty { padding: 48px 20px; text-align: center; color: var(--faint); font-size: 13px; }
+
+  .drawer-mask { position: fixed; inset: 0; background: rgba(21, 22, 24, .28); display: none; }
+  .drawer-mask.show { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: #fff; box-shadow: -20px 0 48px rgba(21,22,24,.12); transform: translateX(100%); transition: transform .24s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+  .drawer.show { transform: none; }
+  .drawer-head { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 15px; color: var(--ink); }
+  .drawer-head .x { margin-left: auto; border: 0; background: transparent; font-size: 20px; color: var(--faint); cursor: pointer; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px 28px; }
+  .entry { padding: 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: #FCFCFD; }
+  .entry b { display: block; font-size: 13.5px; color: var(--ink); }
+  .entry .kw { margin-top: 5px; font-size: 11.5px; color: var(--accent); }
+  .entry p { margin: 7px 0 0; font-size: 12px; line-height: 1.75; color: var(--text-2); white-space: pre-wrap; }
+
+  @media (max-width: 720px) {
+    .adm-stats { grid-template-columns: 1fr; }
+    .adm-table th:nth-child(3), .adm-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<section class="admin-wrap" id="loginView">
+  <div class="admin-card admin-login">
+    <h1>管理后台</h1>
+    <p>查看注册账号与用户上传的稿件。仅开发者本人可访问。</p>
+    <form id="loginForm" autocomplete="off">
+      <label class="adm-field"><span>管理员账号</span>
+        <input class="adm-input" id="admAccount" type="text" placeholder="请输入管理员账号" autocomplete="off">
+      </label>
+      <label class="adm-field"><span>密码</span>
+        <input class="adm-input" id="admPassword" type="password" placeholder="请输入密码" autocomplete="off">
+      </label>
+      <p class="adm-error" id="admError"></p>
+      <button class="adm-btn" id="btnAdmLogin" type="submit" style="width:100%">登录</button>
+    </form>
+  </div>
+</section>
+
+<!-- 后台 -->
+<section class="admin-wrap" id="dashView" hidden>
+  <div class="adm-head">
+    <h1>注册用户</h1>
+    <span class="adm-badge" id="storageBadge">存储：—</span>
+    <span class="sp"></span>
+    <button class="adm-btn ghost" id="btnExport" type="button">导出全部数据</button>
+    <button class="adm-btn ghost" id="btnRefresh" type="button">刷新</button>
+    <button class="adm-btn ghost" id="btnLogout" type="button">退出</button>
+  </div>
+
+  <div class="adm-stats">
+    <div class="admin-card adm-stat"><b id="statUsers">0</b><span>注册账号</span></div>
+    <div class="admin-card adm-stat"><b id="statUploaded">0</b><span>已上传稿件</span></div>
+    <div class="admin-card adm-stat"><b id="statLatest">—</b><span>最近一次上传</span></div>
+  </div>
+
+  <div class="admin-card adm-table-card">
+    <div id="tableWrap">
+      <div class="adm-empty">正在加载…</div>
+    </div>
+  </div>
+</section>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer" aria-label="用户详情">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">用户详情</h2>
+    <button class="x" id="drawerClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+  var TOKEN_KEY = 'tcq.admin.token';
+  var token = sessionStorage.getItem(TOKEN_KEY) || '';
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(ts) {
+    if (!ts) return '—';
+    var d = new Date(Number(ts));
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function api(path, options) {
+    options = options || {};
+    options.headers = options.headers || {};
+    if (token) options.headers.Authorization = 'Bearer ' + token;
+    return fetch(path, options).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.message || ('请求失败 ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  function showLogin() {
+    $('#loginView').hidden = false;
+    $('#dashView').hidden = true;
+  }
+  function showDash() {
+    $('#loginView').hidden = true;
+    $('#dashView').hidden = false;
+    loadUsers();
+  }
+
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#admError').textContent = '';
+    var btn = $('#btnAdmLogin');
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account: $('#admAccount').value, password: $('#admPassword').value })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.message || '登录失败');
+        return data;
+      });
+    }).then(function (data) {
+      token = data.token;
+      sessionStorage.setItem(TOKEN_KEY, token);
+      showDash();
+    }).catch(function (err) {
+      $('#admError').textContent = err.message || '登录失败';
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '登录';
+    });
+  });
+
+  $('#btnLogout').addEventListener('click', function () {
+    token = '';
+    sessionStorage.removeItem(TOKEN_KEY);
+    showLogin();
+  });
+  $('#btnRefresh').addEventListener('click', loadUsers);
+  $('#btnExport').addEventListener('click', function () {
+    fetch('/api/admin/export', { headers: { Authorization: 'Bearer ' + token } }).then(function (res) {
+      if (!res.ok) throw new Error('导出失败');
+      return res.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'liveprompter-users-' + Date.now() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    }).catch(function (err) {
+      alert(err.message || '导出失败');
+    });
+  });
+
+  function loadUsers() {
+    $('#tableWrap').innerHTML = '<div class="adm-empty">正在加载…</div>';
+    api('/api/admin/users').then(function (data) {
+      var users = data.users || [];
+      $('#storageBadge').textContent = '存储：' + (data.storage === 'mysql' ? 'MySQL' : '文件（临时）');
+      $('#statUsers').textContent = users.length;
+      var uploaded = users.filter(function (u) { return u.updatedAt; });
+      $('#statUploaded').textContent = uploaded.length;
+      var latest = users.reduce(function (max, u) { return Math.max(max, u.updatedAt || 0); }, 0);
+      $('#statLatest').textContent = latest ? fmt(latest) : '—';
+
+      if (!users.length) {
+        $('#tableWrap').innerHTML = '<div class="adm-empty">还没有用户注册。</div>';
+        return;
+      }
+
+      var rows = users.map(function (u) {
+        return '<tr>' +
+          '<td><b>' + esc(u.account) + '</b></td>' +
+          '<td class="mono">' + esc(u.account) + '</td>' +
+          '<td>' + esc(fmt(u.createdAt)) + '</td>' +
+          '<td>' + esc(fmt(u.updatedAt)) + '</td>' +
+          '<td>' + (u.entriesCount || 0) + ' 条</td>' +
+          '<td><button class="adm-btn ghost" data-user="' + u.id + '" type="button">查看</button></td>' +
+        '</tr>';
+      }).join('');
+
+      $('#tableWrap').innerHTML =
+        '<table class="adm-table">' +
+          '<thead><tr><th>账号</th><th>账号标识</th><th>注册时间</th><th>最近上传</th><th>稿件</th><th></th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>';
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-user]'), function (btn) {
+        btn.addEventListener('click', function () { openUser(Number(btn.getAttribute('data-user'))); });
+      });
+    }).catch(function (err) {
+      if (/登录|失效|权限/.test(err.message || '')) {
+        token = '';
+        sessionStorage.removeItem(TOKEN_KEY);
+        showLogin();
+        return;
+      }
+      $('#tableWrap').innerHTML = '<div class="adm-empty">' + esc(err.message || '加载失败') + '</div>';
+    });
+  }
+
+  function openUser(id) {
+    $('#drawer').classList.add('show');
+    $('#drawerMask').classList.add('show');
+    $('#drawerTitle').textContent = '加载中…';
+    $('#drawerBody').innerHTML = '';
+    api('/api/admin/user?id=' + id).then(function (data) {
+      var u = data.user || {};
+      $('#drawerTitle').textContent = u.account || '用户详情';
+      var meta = '<p style="font-size:12px;color:#7B7E85;margin:0 0 14px">注册 ' + esc(fmt(u.createdAt)) +
+        '　·　同意协议 ' + esc(u.agreementVersion || '—') +
+        '　·　最近上传 ' + esc(fmt(data.updatedAt)) + '</p>';
+      var entries = data.entries || [];
+      var list = entries.length
+        ? entries.map(function (e, i) {
+            var kw = e.keywords ? (Array.isArray(e.keywords) ? e.keywords.join('，') : e.keywords) : '';
+            return '<div class="entry">' +
+              '<b>' + (i + 1) + '、' + esc(e.title || '未命名稿件') + (e.enabled === false ? '（停用）' : '') + '</b>' +
+              (kw ? '<div class="kw">关键词：' + esc(kw) + '</div>' : '') +
+              (e.popup ? '<p>' + esc(e.popup) + '</p>' : '') +
+              (e.prompt ? '<p style="color:#9B9EA5">提词：' + esc(e.prompt) + '</p>' : '') +
+            '</div>';
+          }).join('')
+        : '<div class="adm-empty">该用户还没有上传稿件。</div>';
+      $('#drawerBody').innerHTML = meta + list;
+    }).catch(function (err) {
+      $('#drawerTitle').textContent = '加载失败';
+      $('#drawerBody').innerHTML = '<div class="adm-empty">' + esc(err.message || '加载失败') + '</div>';
+    });
+  }
+
+  function closeDrawer() {
+    $('#drawer').classList.remove('show');
+    $('#drawerMask').classList.remove('show');
+  }
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#drawerMask').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  if (token) showDash(); else showLogin();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "live-teleprompter",
+  "version": "1.4.1",
+  "private": true,
+  "description": "提词器 · 专业提词工作台（实时语音关键词弹窗）",
+  "main": "electron/main.js",
+  "author": "mpx",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "serve": "node server.js",
+    "serve:site": "node server-app.js",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "vosk-browser": "^0.0.8"
+  },
+  "build": {
+    "appId": "com.tcq.liveprompter",
+    "productName": "LivePrompter",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "static-server.js",
+      "package.json"
+    ],
+    "asar": false,
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "LivePrompter-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "LivePrompter-${version}.exe"
+    }
+  }
+}

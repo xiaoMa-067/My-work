@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LivePrompter 提词器 · 说到哪，话术就弹到哪</title>
+<meta name="description" content="面向直播场景的提词工作台：一边滚动提词，一边常驻监听语音，说到预设关键词即自动弹出对应话术。内置本地离线与网页双识别引擎，解决直播软件独占麦克风的问题。" />
+<meta name="theme-color" content="#F5F5F6" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="LivePrompter 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 11h10M4 16h13M4 21h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text">LivePrompter<em>提词器</em></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="页面导航">
+      <a href="#pain">场景</a>
+      <a href="#features">功能</a>
+      <a href="#engines">识别引擎</a>
+      <a href="#flow">使用流程</a>
+      <a href="#keys">快捷键</a>
+      <a href="manual.html">使用手册</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#start">快速开始</a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span>面向直播场景的提词工作台 · v1.4.1</p>
+        <h1>说到哪，<br /><span class="mark">话术就弹到哪</span></h1>
+        <p class="lede">
+          一边滚动提词，一边常驻监听语音。说到预设关键词——楼盘名、卖点、任何你埋下的词——屏幕下方自动弹出对应话术，不用再低头找词、不用再回忆下一句。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">快速开始</a>
+          <a class="btn btn-ghost" href="#features">看看功能</a>
+        </div>
+        <dl class="stats">
+          <div><dt>识别引擎</dt><dd>2 套</dd></div>
+          <div><dt>提词快捷键</dt><dd>16 项</dd></div>
+          <div><dt>离线模型</dt><dd>42 MB</dd></div>
+          <div><dt>桌面端联网</dt><dd>不需要</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="prompt-frame">
+          <div class="prompt-bar">
+            <span class="live"><i></i>提词中</span>
+            <span class="mono">01:24</span>
+            <span class="prompt-hint">F5 暂停 · Esc 退出</span>
+          </div>
+          <div class="prompt-stage">
+            <div class="prompt-lines">
+              <p>各位晚上好，欢迎来到今天的直播间。</p>
+              <p>我们今天主推的是<em>云栖里</em>这个项目。</p>
+              <p>项目位于<em>地铁三号线</em>出站步行约 800 米的位置。</p>
+              <p>目前在售的主力户型是八十九平的三房两卫。</p>
+              <p>这个户型最大的特点，是南北双阳台全部赠送。</p>
+              <p>首付大概在<em>三十万</em>上下，具体可以算一下。</p>
+              <p>感兴趣的朋友可以先点个关注，我把资料发给你。</p>
+            </div>
+            <div class="read-line" aria-hidden="true"></div>
+          </div>
+          <div class="prompt-popups" aria-hidden="true">
+            <div class="popup" data-popup>
+              <span class="popup-tag">云栖里</span>
+              <span class="popup-text">地铁三号线 800 米，南北双阳台全赠送，首付 30 万起。</span>
+              <span class="popup-progress"></span>
+            </div>
+          </div>
+          <div class="prompt-foot">
+            <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="mono">CABLE Output · 本地离线识别</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 场景痛点 -->
+  <section class="section" id="pain">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">为什么需要它</p>
+        <h2>直播时的三件事，一件都不该分心</h2>
+        <p class="sub">提词器解决的是「忘词」，但真正打断节奏的，往往是找词的那三秒。</p>
+      </div>
+      <div class="cards-3">
+        <article class="card reveal">
+          <span class="card-index">01</span>
+          <h3>话术在文档里，人却卡在直播里</h3>
+          <p>三十条卖点、五个户型、两套价格口径。临场想不起来某一条，只能切屏去找，观众看到的就是一段空白。</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-index">02</span>
+          <h3>该讲的点，讲着讲着就漏了</h3>
+          <p>话术滚过去了，人还在上一段。没有提醒，没有兜底，复盘时才发现最贵的那个卖点没提。</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-index">03</span>
+          <h3>麦克风被直播软件独占了</h3>
+          <p>直播伴侣、OBS 一旦独占设备，任何想同时听声音的工具都会失声。这是提词类工具最常见的死因。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能 -->
+  <section class="section section-soft" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">核心能力</p>
+        <h2>一套工作台，从写稿到直播</h2>
+        <p class="sub">提词稿、关键词库、语音监听、设置，四个视图串成一条完整的准备与直播链路。</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature reveal span-2">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16M4 10h16M4 15h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="14" y="13.5" width="7" height="6" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
+          </div>
+          <h3>实时语音关键词弹窗</h3>
+          <p>常驻监听 + 归一化匹配：识别文本做全角转半角、去标点空格、转小写后包含匹配，并保留最近 80 字上下文，避免关键词被分句截断。命中即弹，弹窗带停留进度条。</p>
+          <ul class="ticks">
+            <li>每个条目独立冷却时间，静默期内不重复弹</li>
+            <li>最多同时保留 2 条，提词模式下自动上移避开工具栏</li>
+          </ul>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10m0 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6 18a6 6 0 0 0 12 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>双识别引擎，自动选择</h3>
+          <p>桌面端用本地离线 Vosk WASM，不联网、可指定任意音频设备；浏览器端用 Web Speech，免下载模型。</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 4v16M17 4v16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 12h4m10 0h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>与直播软件共存</h3>
+          <p>借助虚拟声卡复制一路音频：直播软件照常用真麦克风，提词器读副本，两者互不打架。</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>专业级提词滚动</h3>
+          <p>requestAnimationFrame + translate3d 渲染，时间步长上限 50ms，切后台回来不会突然跳一大段。</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>镜像与读稿线</h3>
+          <p>水平 / 垂直镜像适配提词器硬件，当前行高亮，读稿线固定在 36% 视线位置。</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h9M5 17h11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>一键解析话术条目</h3>
+          <p>粘贴话术或导入 TXT，按编号自动切分；标题自动拆成「楼盘名 + 卖点」作为关键词，正文作为弹窗文案。</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M4 8h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="11" width="12" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
+          </div>
+          <h3>本地保存与备份</h3>
+          <p>全部内容存本地 localStorage，自动保存，支持 JSON 导出备份，换机器也能带走。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 引擎对比 -->
+  <section class="section" id="engines">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">识别引擎</p>
+        <h2>两种引擎，按环境自动切换</h2>
+        <p class="sub">设置 → 语音与弹窗 → 识别引擎。默认「自动」：桌面端走本地离线，浏览器走网页识别。</p>
+      </div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>选项</th><th>行为</th><th>适用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>自动</strong></td><td>桌面端用本地离线，浏览器用网页识别</td><td>默认，推荐</td></tr>
+            <tr><td><strong>本地离线识别</strong></td><td>Vosk WASM，离线运行，可用任意所选设备</td><td>桌面端 / 需要指定音频设备</td></tr>
+            <tr><td><strong>网页语音识别</strong></td><td>浏览器云端识别，免模型</td><td>Chrome / Edge</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note reveal">本地引擎的模型为中文小模型，约 42 MB，首次「开始监听」时加载约 1～3 秒，之后常驻内存，切换页面无需重新加载。</p>
+    </div>
+  </section>
+
+  <!-- 使用流程 -->
+  <section class="section section-soft" id="flow">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">使用流程</p>
+        <h2>五步，从粘贴话术到开播</h2>
+      </div>
+      <ol class="flow">
+        <li class="reveal"><span>1</span><div><h3>导入提词稿</h3><p>粘贴话术或导入 TXT。编号格式 <code>1、标题</code> / <code>1. 标题</code> / <code>第3条 标题</code> / <code>【标题】</code> 都支持。</p></div></li>
+        <li class="reveal"><span>2</span><div><h3>一键解析条目</h3><p>按编号切分，自动把标题拆成「楼盘名 + 卖点」作为关键词，正文作为弹窗文案。</p></div></li>
+        <li class="reveal"><span>3</span><div><h3>微调关键词库</h3><p>逐条修改关键词（逗号分隔）、弹窗文案、冷却时间、启用状态；测试框输入一句话即可验证是否命中。</p></div></li>
+        <li class="reveal"><span>4</span><div><h3>开始提词（F5）</h3><p>进入全屏提词，按设置自动开启语音监听，说到关键词即弹窗。</p></div></li>
+        <li class="reveal"><span>5</span><div><h3>语音监听页复盘</h3><p>查看实时识别文字、触发日志与音频电平，确认虚拟声卡路由是否真的通了。</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 快捷键 -->
+  <section class="section" id="keys">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">快捷键</p>
+        <h2>双手不离键盘</h2>
+        <p class="sub">全部快捷键在提词界面内生效。手机 / 触屏：上下拖动定位，双击暂停或播放。</p>
+      </div>
+      <div class="keys-grid reveal">
+        <div class="key-row"><kbd>空格</kbd><span>播放 / 暂停</span></div>
+        <div class="key-row"><kbd>R</kbd><span>复位重新开始</span></div>
+        <div class="key-row"><kbd>↑</kbd><kbd>↓</kbd><span>手动上翻 / 下翻</span></div>
+        <div class="key-row"><kbd>F</kbd><span>全屏</span></div>
+        <div class="key-row"><kbd>←</kbd><kbd>→</kbd><span>减速 / 加速</span></div>
+        <div class="key-row"><kbd>M</kbd><span>水平镜像</span></div>
+        <div class="key-row"><kbd>PgUp</kbd><kbd>PgDn</kbd><span>大段翻动</span></div>
+        <div class="key-row"><kbd>Shift</kbd><span>+</span><span>M</span><span>垂直镜像</span></div>
+        <div class="key-row"><kbd>+</kbd><kbd>−</kbd><span>字号缩放</span></div>
+        <div class="key-row"><kbd>E</kbd><kbd>Esc</kbd><span>退出提词</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 开始使用 -->
+  <section class="section section-dark" id="start">
+    <div class="wrap start-grid">
+      <div class="reveal">
+        <p class="kicker light">快速开始</p>
+        <h2>下载就能用，三分钟开播</h2>
+        <p class="sub light">Windows 免安装绿色版，双击即可运行。提词与语音识别都在本机完成，不联网也能用。</p>
+
+        <div class="download-card">
+          <div class="dl-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="dl-info">
+            <b>LivePrompter 提词器 v1.4.1</b>
+            <span>Windows 10 / 11 · 64 位 · 免安装 · 约 119 MB</span>
+          </div>
+          <a class="btn btn-primary dl-btn" href="/download">下载安装包</a>
+        </div>
+
+        <div class="dl-links">
+          <a href="manual.html">图文操作手册</a>
+          <span>·</span>
+          <a href="legal.html">用户协议与隐私政策</a>
+        </div>
+
+        <ol class="dl-steps">
+          <li><b>下载</b><span>点击下载，得到 LivePrompter-1.4.1.exe</span></li>
+          <li><b>运行</b><span>双击打开；首次启动需要解压，稍等几秒</span></li>
+          <li><b>登录或注册</b><span>注册后稿件自动备份到云端；内测账号可直接登录</span></li>
+          <li><b>粘贴话术</b><span>稿件库 → 粘贴导入，自动分词生成触发关键词</span></li>
+          <li><b>开始提词</b><span>点「开始提词」进入全屏，说到关键词自动弹话术</span></li>
+        </ol>
+      </div>
+
+      <aside class="callout reveal">
+        <h3>麦克风被独占？先做这一步</h3>
+        <p>用虚拟声卡把麦克风信号复制一路出来：直播软件照常用真麦克风，提词器读复制出来的那一路。</p>
+        <ol>
+          <li>安装 VB-Audio Virtual Cable，重启电脑</li>
+          <li>声音设置 → 录制 → 麦克风 → 属性 → 侦听，播放设备选 <code>CABLE Input</code></li>
+          <li>出现录音设备 <code>CABLE Output</code>，即麦克风实时副本</li>
+          <li>提词器「语音监听」页检测设备选 <code>CABLE Output</code></li>
+        </ol>
+        <p class="callout-foot">桌面客户端识别直接用你选的设备；浏览器端的网页识别固定读系统默认录音设备，需把 CABLE Output 设为默认。</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap narrow">
+      <div class="section-head reveal">
+        <p class="kicker">常见问题</p>
+        <h2>你可能遇到的六个情况</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>桌面端一直显示「正在加载离线识别模型」</summary>
+          <p>确认 <code>src/vendor/vosk-model-cn.tar.gz</code> 存在，且没有被杀毒软件隔离。</p>
+        </details>
+        <details>
+          <summary>网页端一直「重连中」</summary>
+          <p>网页识别需要联网。国内建议用 Edge，其 Azure 识别服务可直连；Chrome 的识别服务在国内不可用。</p>
+        </details>
+        <details>
+          <summary>识别到了，但不弹窗</summary>
+          <p>用测试框验证关键词是否命中；确认条目未禁用、不在冷却时间内；关键词尽量 ≥2 字且不含标点。</p>
+        </details>
+        <details>
+          <summary>数字读法不一致</summary>
+          <p>语音可能把「30万」识别成「三十万」。关键词优先用楼盘名、地段名等稳定词。</p>
+        </details>
+        <details>
+          <summary>设备被占用 / 打不开</summary>
+          <p>直播软件开了独占模式。在声音控制面板中取消勾选 CABLE Output 的「允许应用程序独占控制该设备」，重启直播软件。</p>
+        </details>
+        <details>
+          <summary>切到后台就不识别了</summary>
+          <p>桌面端已关闭后台节流；浏览器里请让页面保持独立窗口并置于前台。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark small" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 11h10M4 16h13M4 21h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <span>LivePrompter · 直播提词器</span>
+    </div>
+    <p class="footer-meta">v1.4.1 · 本地优先 · 内容仅保存在你自己的机器上</p>
+    <p class="footer-dev">开发者署名：姓名：MPX　邮箱：<a href="mailto:2877308395@qq.com">2877308395@qq.com</a>　·　<a href="manual.html">使用手册</a>　·　<a href="legal.html">用户协议与隐私政策</a></p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

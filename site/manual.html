@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>图文操作手册 · LivePrompter 提词器</title>
+<meta name="description" content="LivePrompter 提词器图文操作手册：下载安装、注册登录、粘贴导入话术、自动分词、开始提词、虚拟声卡设置与云端备份。" />
+<meta name="theme-color" content="#F5F5F6" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .doc-hero { padding: 120px 0 30px; }
+  .doc-hero h1 { margin: 0 0 12px; font-size: clamp(28px, 4.6vw, 40px); letter-spacing: -.02em; color: var(--ink); }
+  .doc-hero p { margin: 0; max-width: 620px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+  .doc-meta { margin-top: 18px; font-size: 12.5px; color: var(--faint); }
+
+  .doc-layout { display: grid; grid-template-columns: 220px 1fr; gap: 52px; padding-bottom: 80px; }
+  .toc { position: sticky; top: 92px; align-self: start; }
+  .toc p { margin: 0 0 10px; font-size: 11px; letter-spacing: .12em; color: var(--faint); }
+  .toc a { display: block; padding: 7px 0; font-size: 13.5px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; padding-left: 12px; transition: color .18s var(--ease), border-color .18s var(--ease); }
+  .toc a:hover { color: var(--ink); border-color: var(--line); }
+  .toc a.active { color: var(--ink); border-color: var(--ink); }
+
+  .doc-body { min-width: 0; }
+  .step-block { padding: 34px 0; border-bottom: 1px solid var(--line); }
+  .step-block:last-child { border-bottom: 0; }
+  .step-tag { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .step-tag i { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; background: var(--ink); color: #fff; font-style: normal; font-size: 11px; }
+  .step-block h2 { margin: 0 0 10px; font-size: 23px; letter-spacing: -.02em; color: var(--ink); }
+  .step-block > p { margin: 0 0 16px; font-size: 14.5px; line-height: 1.85; color: var(--text-2); }
+  .step-block ol, .step-block ul { margin: 0 0 16px; padding-left: 20px; color: var(--text-2); font-size: 14px; line-height: 2; }
+  .step-block li b { color: var(--ink); font-weight: 600; }
+  .tip { margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-soft); font-size: 13px; line-height: 1.8; color: var(--text-2); }
+  .tip b { color: var(--ink); }
+  .fig { margin: 20px 0 6px; border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+  .fig svg { display: block; width: 100%; height: auto; }
+  .fig-cap { margin: 8px 2px 0; font-size: 12px; color: var(--faint); line-height: 1.7; }
+
+  @media (max-width: 900px) {
+    .doc-layout { grid-template-columns: 1fr; gap: 24px; }
+    .toc { position: static; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .toc p { flex-basis: 100%; }
+    .toc a { border-left: 0; padding: 4px 0; }
+    .doc-hero { padding-top: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="返回官网">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 11h10M4 16h13M4 21h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text">LivePrompter<em>提词器</em></span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#features">功能</a>
+      <a href="index.html#faq">常见问题</a>
+      <a href="manual.html" class="active">使用手册</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="/download">下载安装包</a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <section class="wrap doc-hero">
+    <p class="eyebrow"><span class="dot"></span>用户图文操作手册 · v1.4.1</p>
+    <h1>从下载到开播，一步一步来</h1>
+    <p>这份手册对应 LivePrompter 1.4.0 版。全程只需要鼠标和键盘，不需要安装任何开发工具；照着做，大约十分钟就能完成第一次提词。</p>
+    <p class="doc-meta">最后更新：2026 年 11 月 29 日　·　适用系统：Windows 10 / 11 64 位</p>
+  </section>
+
+  <div class="wrap doc-layout">
+    <aside class="toc" aria-label="目录">
+      <p>目录</p>
+      <a href="#s1">1. 下载与启动</a>
+      <a href="#s2">2. 注册或登录</a>
+      <a href="#s3">3. 粘贴导入话术</a>
+      <a href="#s4">4. 检查关键词</a>
+      <a href="#s5">5. 开始提词</a>
+      <a href="#s6">6. 语音弹窗</a>
+      <a href="#s7">7. 虚拟声卡</a>
+      <a href="#s8">8. 云端备份</a>
+      <a href="#s9">9. 常见问题</a>
+    </aside>
+
+    <div class="doc-body">
+
+      <!-- 1 -->
+      <section class="step-block" id="s1">
+        <div class="step-tag"><i>1</i>下载与启动</div>
+        <h2>下载免安装版，双击就能用</h2>
+        <p>打开官网，在「快速开始」区域点击「下载安装包」，得到 <b>LivePrompter-1.4.1.exe</b>。这个文件是绿色免安装版，不需要管理员权限，也不会写入系统目录。</p>
+        <ol>
+          <li>点击官网的「下载安装包」按钮，等待浏览器下载完成。</li>
+          <li>把 exe 放到一个固定目录（例如 <b>D:\提词器</b>），方便以后找。</li>
+          <li>双击运行；首次启动会先解压，窗口出现需要几秒，属于正常现象。</li>
+        </ol>
+        <div class="fig">
+          <svg viewBox="0 0 760 260" role="img" aria-label="下载卡片示意图">
+            <rect width="760" height="260" fill="#14181E"/>
+            <rect x="40" y="46" width="680" height="102" rx="14" fill="#1D232B" stroke="#2C3540"/>
+            <rect x="62" y="66" width="46" height="46" rx="12" fill="#2A333E"/>
+            <path d="M85 78v16m0 0 6-6m-6 6-6-6M75 100h20" stroke="#D7E1EC" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="126" y="88" fill="#FFFFFF" font-size="15" font-family="system-ui, sans-serif">LivePrompter 提词器 v1.4.1</text>
+            <text x="126" y="110" fill="#8E99A6" font-size="12" font-family="system-ui, sans-serif">Windows 10 / 11 · 64 位 · 免安装 · 约 119 MB</text>
+            <rect x="548" y="74" width="148" height="40" rx="10" fill="#E8EDF3"/>
+            <text x="622" y="99" fill="#1B2229" font-size="13" text-anchor="middle" font-family="system-ui, sans-serif">下载安装包</text>
+            <text x="40" y="190" fill="#7E8A97" font-size="12" font-family="system-ui, sans-serif">下载完成后得到 LivePrompter-1.4.1.exe，双击即可运行</text>
+            <rect x="40" y="206" width="240" height="8" rx="4" fill="#242B34"/>
+            <rect x="40" y="206" width="168" height="8" rx="4" fill="#5C748C"/>
+          </svg>
+        </div>
+        <p class="fig-cap">图 1：官网「快速开始」区域的下载卡片。下载按钮指向最新版本，旧版本可以直接覆盖。</p>
+        <p class="tip"><b>提示：</b>如果 Windows 提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可。这是免签名程序的常规提示。</p>
+      </section>
+
+      <!-- 2 -->
+      <section class="step-block" id="s2">
+        <div class="step-tag"><i>2</i>注册或登录</div>
+        <h2>注册一个账号，稿件换电脑也能找回</h2>
+        <p>首次打开会看到登录窗口。窗口顶部有「登录 / 注册」两个标签：内测账号可以直接登录；新用户点「注册」，填写账号密码并勾选协议。</p>
+        <ol>
+          <li>点「注册」标签，填写 <b>账号</b>（2–20 位字母、数字或下划线）和 <b>密码</b>（至少 6 位）。</li>
+          <li>再输入一次确认密码。</li>
+          <li>阅读并勾选 <b>《用户协议》与《隐私政策》</b>；不勾选时「注册并登录」按钮是灰的，无法注册。</li>
+          <li>点「注册并登录」，成功后自动进入工作台，稿件开始自动备份。</li>
+        </ol>
+        <div class="fig">
+          <svg viewBox="0 0 760 340" role="img" aria-label="注册窗口示意图">
+            <rect width="760" height="340" fill="#F0F1F3"/>
+            <rect x="230" y="26" width="300" height="288" rx="18" fill="#FFFFFF" stroke="#E4E6E9"/>
+            <rect x="252" y="48" width="256" height="34" rx="9" fill="#F2F3F5"/>
+            <rect x="256" y="52" width="120" height="26" rx="7" fill="#FFFFFF"/>
+            <text x="316" y="70" fill="#151618" font-size="12" text-anchor="middle" font-family="system-ui, sans-serif">登录</text>
+            <text x="444" y="70" fill="#7B7E85" font-size="12" text-anchor="middle" font-family="system-ui, sans-serif">注册</text>
+            <rect x="252" y="104" width="256" height="40" rx="9" fill="#FBFBFC" stroke="#E0E2E5"/>
+            <text x="266" y="129" fill="#ADB0B6" font-size="12" font-family="system-ui, sans-serif">账号</text>
+            <rect x="252" y="154" width="256" height="40" rx="9" fill="#FBFBFC" stroke="#E0E2E5"/>
+            <text x="266" y="179" fill="#ADB0B6" font-size="12" font-family="system-ui, sans-serif">密码</text>
+            <rect x="252" y="204" width="256" height="40" rx="9" fill="#FBFBFC" stroke="#E0E2E5"/>
+            <text x="266" y="229" fill="#ADB0B6" font-size="12" font-family="system-ui, sans-serif">确认密码</text>
+            <rect x="254" y="254" width="13" height="13" rx="3" fill="#4A6076"/>
+            <path d="m257 260 2.6 2.6 4.4-5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="276" y="265" fill="#7B7E85" font-size="10.5" font-family="system-ui, sans-serif">我已阅读并同意《用户协议》与《隐私政策》</text>
+            <rect x="252" y="282" width="256" height="40" rx="9" fill="#4A6076"/>
+            <text x="380" y="307" fill="#FFFFFF" font-size="12.5" text-anchor="middle" font-family="system-ui, sans-serif">注册并登录</text>
+          </svg>
+        </div>
+        <p class="fig-cap">图 2：注册表单。协议默认不勾选，必须主动勾选后才能提交。</p>
+        <p class="tip"><b>内测账号：</b>不需要注册，直接在「登录」标签输入原有账号即可进入，仅在本机保存，不会自动上传。</p>
+      </section>
+
+      <!-- 3 -->
+      <section class="step-block" id="s3">
+        <div class="step-tag"><i>3</i>粘贴导入话术</div>
+        <h2>复制一段话术，粘进去自动分词</h2>
+        <p>这是 1.4.0 新增的功能：不用先存成 TXT 文件。你在任何地方复制的话术，直接粘到应用里，系统会按编号切分条目，并自动从标题里提取触发关键词。</p>
+        <ol>
+          <li>复制整段话术（Word、微信、文档都可以）。</li>
+          <li>进入「稿件库」，点右上角的 <b>粘贴导入</b>。</li>
+          <li>在输入框里按 <b>Ctrl+V</b> 粘贴；也可以点「粘贴剪贴板」按钮。</li>
+          <li>点 <b>解析并预览</b>，系统会显示识别到的条目数和每条自动生成的关键词。</li>
+          <li>确认无误后点 <b>追加导入</b>；想用这次内容替换整个库就点 <b>覆盖导入</b>。</li>
+        </ol>
+        <div class="fig">
+          <svg viewBox="0 0 760 360" role="img" aria-label="粘贴导入示意图">
+            <rect width="760" height="360" fill="#F0F1F3"/>
+            <rect x="120" y="24" width="520" height="312" rx="16" fill="#FFFFFF" stroke="#E4E6E9"/>
+            <text x="146" y="56" fill="#151618" font-size="14" font-family="system-ui, sans-serif">粘贴导入</text>
+            <rect x="500" y="42" width="104" height="22" rx="6" fill="#EDF0F4"/>
+            <text x="552" y="57" fill="#45586F" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">自动分词</text>
+            <rect x="146" y="76" width="468" height="150" rx="10" fill="#FBFBFC" stroke="#E0E2E5"/>
+            <text x="162" y="100" fill="#3A3D42" font-size="11.5" font-family="ui-monospace, Consolas, monospace">1、江山城129平62万咋样？</text>
+            <text x="162" y="122" fill="#7B7E85" font-size="11.5" font-family="ui-monospace, Consolas, monospace">【点评】这小区位置可以……</text>
+            <text x="162" y="144" fill="#7B7E85" font-size="11.5" font-family="ui-monospace, Consolas, monospace">【痛点】物业管理跟不上……</text>
+            <text x="162" y="176" fill="#3A3D42" font-size="11.5" font-family="ui-monospace, Consolas, monospace">2、鑫隆名居怎么样？</text>
+            <text x="162" y="198" fill="#7B7E85" font-size="11.5" font-family="ui-monospace, Consolas, monospace">【点评】没有高层，住着不拥挤……</text>
+            <text x="146" y="246" fill="#9B9EA5" font-size="10.5" font-family="system-ui, sans-serif">386 字 · 9 行</text>
+            <rect x="146" y="298" width="94" height="30" rx="8" fill="#F3F4F6"/>
+            <text x="193" y="317" fill="#4A4D52" font-size="11.5" text-anchor="middle" font-family="system-ui, sans-serif">粘贴剪贴板</text>
+            <rect x="432" y="298" width="86" height="30" rx="8" fill="#F3F4F6"/>
+            <text x="475" y="317" fill="#4A4D52" font-size="11.5" text-anchor="middle" font-family="system-ui, sans-serif">取消</text>
+            <rect x="526" y="298" width="88" height="30" rx="8" fill="#4A6076"/>
+            <text x="570" y="317" fill="#FFFFFF" font-size="11.5" text-anchor="middle" font-family="system-ui, sans-serif">解析并预览</text>
+          </svg>
+        </div>
+        <p class="fig-cap">图 3：粘贴导入窗口。按 Ctrl+Enter 也可以直接解析。</p>
+        <p class="tip"><b>支持的编号：</b><code>1、标题</code>　<code>1. 标题</code>　<code>第3条 标题</code>　<code>【标题】</code>。没有编号时，整段会作为一条稿件，首行当标题。</p>
+      </section>
+
+      <!-- 4 -->
+      <section class="step-block" id="s4">
+        <div class="step-tag"><i>4</i>检查关键词</div>
+        <h2>分词结果不满意，可以逐条改</h2>
+        <p>解析后会先出现导入预览。预览里每条都有关键词输入框，看到不对的地方直接改，改完再导入即可。</p>
+        <ol>
+          <li>重点检查楼盘名、地段名是否完整，例如「江山城二期」不要被拆成短词。</li>
+          <li>数字读法不稳定时（比如「30万」可能被识别成「三十万」），优先保留文字型关键词。</li>
+          <li>导入后还能在「条目编辑」里继续改：标题、关键词、弹窗文案、提词正文分别独立。</li>
+        </ol>
+        <p class="tip"><b>自动分词规则：</b>关键词取自标题中最稳定的名词部分，去掉「怎么样、值得买吗、小区」等口语词，最多保留 4 个，长度 2–20 字。</p>
+      </section>
+
+      <!-- 5 -->
+      <section class="step-block" id="s5">
+        <div class="step-tag"><i>5</i>开始提词</div>
+        <h2>进入全屏，字跟着你的语速走</h2>
+        <p>在工作台点「开始提词」，或用快捷键 <b>F5</b>。提词正文会以大字号滚动，读稿线固定在视线偏上的位置。</p>
+        <ol>
+          <li>空格键：播放 / 暂停；↑ ↓ 手动翻动。</li>
+          <li>← → 调速；+ − 调字号；R 回到开头。</li>
+          <li>右上角「设置」可调播放速度、提词字号、行距、弹窗字号与停留时间，调节立即生效。</li>
+          <li>E 或 Esc 退出提词。</li>
+        </ol>
+        <div class="fig">
+          <svg viewBox="0 0 760 300" role="img" aria-label="全屏提词界面示意图">
+            <rect width="760" height="300" fill="#12161B"/>
+            <text x="380" y="82" fill="#F2F5F8" font-size="20" text-anchor="middle" font-family="system-ui, sans-serif">今天带大家看东区三个盘，先说江山城。</text>
+            <text x="380" y="118" fill="#9BA5B1" font-size="20" text-anchor="middle" font-family="system-ui, sans-serif">这个盘位置没问题，但二期北边的高层我不建议。</text>
+            <text x="380" y="154" fill="#59636F" font-size="20" text-anchor="middle" font-family="system-ui, sans-serif">首付大概在三十万上下，具体可以算一下。</text>
+            <line x1="60" y1="118" x2="700" y2="118" stroke="#3E5266" stroke-width="1"/>
+            <rect x="60" y="252" width="640" height="34" rx="10" fill="#1C222A"/>
+            <text x="84" y="274" fill="#AEB8C4" font-size="11.5" font-family="system-ui, sans-serif">上翻</text>
+            <text x="132" y="274" fill="#DDE5EE" font-size="11.5" font-family="system-ui, sans-serif">暂停</text>
+            <text x="190" y="274" fill="#AEB8C4" font-size="11.5" font-family="system-ui, sans-serif">下翻</text>
+            <text x="520" y="274" fill="#AEB8C4" font-size="11.5" font-family="system-ui, sans-serif">编辑</text>
+            <text x="576" y="274" fill="#AEB8C4" font-size="11.5" font-family="system-ui, sans-serif">设置</text>
+            <text x="634" y="274" fill="#AEB8C4" font-size="11.5" font-family="system-ui, sans-serif">退出</text>
+          </svg>
+        </div>
+        <p class="fig-cap">图 4：全屏提词界面。读稿线以上是已读，以下即将读到。</p>
+      </section>
+
+      <!-- 6 -->
+      <section class="step-block" id="s6">
+        <div class="step-tag"><i>6</i>语音弹窗</div>
+        <h2>说到关键词，话术自动弹出来</h2>
+        <p>开启语音监听后，应用会持续识别你的说话内容。说到某个条目的关键词时，屏幕下方弹出对应话术，带停留进度条，到时间自动消失。</p>
+        <ol>
+          <li>在工作台或提词页点「开启监听」；桌面版首次会加载离线模型，约 1–3 秒。</li>
+          <li>正常说话即可，关键词前三个字被说出来也会触发（字数可在设置里改）。</li>
+          <li>「语音监听」页能实时看到识别文字、触发日志和音量电平，用来确认设备是否接通。</li>
+        </ol>
+        <div class="fig">
+          <svg viewBox="0 0 760 220" role="img" aria-label="语音弹窗示意图">
+            <rect width="760" height="220" fill="#13181E"/>
+            <text x="380" y="60" fill="#7E8A96" font-size="17" text-anchor="middle" font-family="system-ui, sans-serif">这个户型最大的特点，是南北双阳台全部赠送。</text>
+            <rect x="90" y="96" width="580" height="90" rx="14" fill="#FFFFFF"/>
+            <rect x="112" y="116" width="56" height="20" rx="6" fill="#EDF0F4"/>
+            <text x="140" y="130" fill="#45586F" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">云栖里</text>
+            <text x="112" y="162" fill="#2B3542" font-size="13" font-family="system-ui, sans-serif">地铁三号线 800 米，南北双阳台全赠送，首付 30 万起。</text>
+            <rect x="112" y="174" width="536" height="3" rx="1.5" fill="#EDEFF2"/>
+            <rect x="112" y="174" width="356" height="3" rx="1.5" fill="#4A6076"/>
+          </svg>
+        </div>
+        <p class="fig-cap">图 5：关键词命中后的弹窗。最多同时保留两条，新弹窗会把旧的往上推。</p>
+      </section>
+
+      <!-- 7 -->
+      <section class="step-block" id="s7">
+        <div class="step-tag"><i>7</i>虚拟声卡</div>
+        <h2>直播软件占了麦克风？复制一路出来</h2>
+        <p>抖音直播伴侣、OBS 以独占方式占用麦克风时，提词器读不到声音。用 VB-Audio Virtual Cable 把麦克风信号复制一份给提词器即可，直播软件照常用真麦克风。</p>
+        <ol>
+          <li>安装 <b>VB-Audio Virtual Cable</b>（vb-audio.com/Cable），装完重启电脑。</li>
+          <li>声音设置 → 录制 → 麦克风 → 属性 → <b>侦听</b> → 勾选「侦听此设备」，播放设备选 <b>CABLE Input</b>。</li>
+          <li>系统会多出录音设备 <b>CABLE Output</b>，它就是麦克风副本。</li>
+          <li>提词器「语音监听」页，检测设备选 <b>CABLE Output</b>，说话时音量条应有跳动。</li>
+        </ol>
+        <div class="fig">
+          <svg viewBox="0 0 760 240" role="img" aria-label="虚拟声卡路由示意图">
+            <rect width="760" height="240" fill="#F7F8FA"/>
+            <rect x="40" y="80" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#E3E6EA"/>
+            <text x="115" y="116" fill="#151618" font-size="12.5" text-anchor="middle" font-family="system-ui, sans-serif">真实麦克风</text>
+            <text x="115" y="138" fill="#8A8E95" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">直播伴侣直接使用</text>
+            <rect x="300" y="80" width="160" height="80" rx="12" fill="#FFFFFF" stroke="#E3E6EA"/>
+            <text x="380" y="112" fill="#151618" font-size="12.5" text-anchor="middle" font-family="system-ui, sans-serif">VB-Cable 虚拟声卡</text>
+            <text x="380" y="134" fill="#8A8E95" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">侦听复制一路信号</text>
+            <rect x="570" y="80" width="150" height="80" rx="12" fill="#FFFFFF" stroke="#E3E6EA"/>
+            <text x="645" y="116" fill="#151618" font-size="12.5" text-anchor="middle" font-family="system-ui, sans-serif">提词器</text>
+            <text x="645" y="138" fill="#8A8E95" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">读取 CABLE Output</text>
+            <path d="M190 120h100" stroke="#4A6076" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <path d="m286 115 8 5-8 5" stroke="#4A6076" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M460 120h100" stroke="#4A6076" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <path d="m556 115 8 5-8 5" stroke="#4A6076" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="380" y="210" fill="#9B9EA5" font-size="11" text-anchor="middle" font-family="system-ui, sans-serif">直播软件用真麦克风，提词器读副本，两者互不抢占</text>
+          </svg>
+        </div>
+        <p class="fig-cap">图 6：虚拟声卡路由。只需设置一次，之后每次开播都生效。</p>
+        <p class="tip"><b>设备被占用：</b>声音控制面板 → 录制 → CABLE Output → 属性 → 高级 → 取消「允许应用程序独占控制该设备」，然后重启直播软件。</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="step-block" id="s8">
+        <div class="step-tag"><i>8</i>云端备份</div>
+        <h2>稿件自动备份，也能随时关掉</h2>
+        <p>注册账号后，稿件默认在保存到本地的同时自动上传一份到云端，换电脑登录同一账号即可找回。网络不好时只保存在本地，不会打断你使用。</p>
+        <ol>
+          <li>点右上角「更多」，查看「云端备份」状态。</li>
+          <li>不想上传时，关掉「自动上传」开关；稿件仍然正常保存在本机。</li>
+          <li>想立刻备份，点「立即上传一次」。</li>
+        </ol>
+        <p class="tip"><b>隐私：</b>上传内容仅为稿件标题、关键词、弹窗文案与提词正文，不包含麦克风音频。你可以随时导出全部稿件，也可以联系开发者删除云端数据。</p>
+      </section>
+
+      <!-- 9 -->
+      <section class="step-block" id="s9">
+        <div class="step-tag"><i>9</i>常见问题</div>
+        <h2>遇到问题先看这里</h2>
+        <ul>
+          <li><b>一直显示「正在加载离线识别模型」：</b>确认安装目录没有被杀毒软件隔离，稍等几秒；仍不行时重启应用。</li>
+          <li><b>识别到了但不弹窗：</b>检查关键词是否包含标点、条目是否启用、是否处于冷却时间。</li>
+          <li><b>注册按钮点不了：</b>需要先勾选协议，并确认账号格式与两次密码一致。</li>
+          <li><b>注册提示网络不可用：</b>注册与云端备份需要联网；可以先使用内测账号离线体验。</li>
+          <li><b>切到后台就不识别：</b>桌面端已关闭后台节流，请保持窗口打开、不要最小化到托盘以外的地方。</li>
+          <li><b>数字读法不一致：</b>语音可能把「30万」识别成「三十万」，关键词优先用楼盘名、地段名等稳定词。</li>
+        </ul>
+        <p class="tip"><b>还需要帮助？</b>联系开发者：mpx　邮箱：2877308395@qq.com，或在官网查看「常见问题」。</p>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark small" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 11h10M4 16h13M4 21h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <span>LivePrompter · 直播提词器</span>
+    </div>
+    <p class="footer-meta">v1.4.1 · 图文操作手册</p>
+    <p class="footer-dev">开发者署名：姓名：MPX　邮箱：<a href="mailto:2877308395@qq.com">2877308395@qq.com</a>　·　<a href="index.html">返回官网</a></p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+<script>
+  // 目录高亮
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var blocks = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = blocks.indexOf(entry.target);
+        links.forEach(function (a, i) { a.classList.toggle('active', i === idx); });
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    blocks.forEach(function (b) { if (b) io.observe(b); });
+  })();
+</script>
+</body>
+</html>
